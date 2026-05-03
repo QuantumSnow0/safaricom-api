@@ -4,8 +4,19 @@ import express from "express";
 import pg from "pg";
 
 const { Pool } = pg;
+const databaseUrl = process.env.DATABASE_URL ?? "";
+if (
+  process.env.VERCEL &&
+  databaseUrl.includes("@db.") &&
+  databaseUrl.includes(".supabase.co")
+) {
+  console.warn(
+    "[safaricom-api] DATABASE_URL uses direct db.*.supabase.co — often fails on Vercel. " +
+      "Replace with Supabase Connect → Transaction pooler (host …pooler.supabase.com, port 6543)."
+  );
+}
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: databaseUrl,
   ssl:
     process.env.DATABASE_SSL === "false"
       ? false
